@@ -55,11 +55,13 @@ def fetch_ai_project_idea(hf_token, language_pool, logger):
             elif isinstance(result, dict):
                 text = result.get("generated_text", "").strip()
 
-            # Find the JSON substring by searching for { and }
-            start_idx = text.find("{")
-            end_idx = text.rfind("}")
-            if start_idx != -1 and end_idx != -1:
-                text = text[start_idx:end_idx + 1]
+            # Clean markdown code blocks if the model wrapped the JSON
+            if text.startswith("```"):
+                lines = text.splitlines()
+                if len(lines) > 2:
+                    text = "\n".join(lines[1:-1]).strip()
+                    if text.startswith("json"):
+                        text = text[4:].strip()
 
             import json
             idea = json.loads(text)
